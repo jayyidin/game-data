@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ayo Kelompokan Data !!!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --friv-bg: #2a0b4c;
+            --friv-darker: #150529;
+            --friv-border: #ffffff;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: var(--friv-bg);
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.2) 1px, transparent 1px);
+            background-size: 40px 40px;
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* LOGO ANIMATION */
+        .friv-logo {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            font-size: 42px;
+            font-weight: 700;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 4px 0 rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .friv-logo:hover { transform: scale(1.08) rotate(-2deg); }
+        .f-1 { color: #34d399; animation: bounce 2s infinite 0.1s; display: inline-block; }
+        .f-2 { color: #3b82f6; animation: bounce 2s infinite 0.2s; display: inline-block; }
+        .f-3 { color: #fbbf24; animation: bounce 2s infinite 0.3s; display: inline-block; }
+        .f-4 { color: #ef4444; animation: bounce 2s infinite 0.4s; display: inline-block; }
+        .f-5 { color: #a855f7; animation: bounce 2s infinite 0.5s; display: inline-block; }
+        .f-6 { color: #f97316; animation: bounce 2s infinite 0.6s; display: inline-block; }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+        #app-container {
+            flex: 1; display: flex; flex-direction: column;
+            max-width: 900px; margin: 0 auto; width: 100%;
+            height: 100vh; position: relative;
+        }
+
+        header {
+            background-color: var(--friv-darker);
+            padding: 10px 20px;
+            border-bottom: 4px solid #4ade80;
+            display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); z-index: 10;
+        }
+
+        .level-info {
+            background: #000; border: 2px solid #555;
+            padding: 4px 15px; border-radius: 20px;
+            color: #fbbf24; font-size: 16px; display: flex; gap: 15px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        #items-area {
+            flex: 1; display: flex; flex-wrap: wrap;
+            justify-content: center; align-content: center;
+            gap: 12px; padding: 20px; perspective: 1000px;
+        }
+
+        /* ENHANCED ITEM ANIMATIONS */
+        .draggable-item {
+            width: 125px; height: 130px; 
+            border: 3px solid var(--friv-border); border-radius: 14px;
+            display: flex; flex-direction: column;
+            justify-content: flex-end; align-items: center;
+            cursor: grab; user-select: none;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4), inset 0 0 15px rgba(255,255,255,0.2);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
+            z-index: 50; position: relative; overflow: hidden;
+            opacity: 0;
+            transform: scale(0.5) translateY(50px);
+            animation: popInItem 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        .draggable-item * { pointer-events: none; }
+
+        .draggable-item:hover {
+            transform: scale(1.15) translateY(-5px);
+            border-color: #fbbf24;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.4);
+            z-index: 60;
+        }
+
+        .draggable-item .img-wrapper {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -55%);
+            width: 105px; height: 105px; display: flex; 
+            justify-content: center; align-items: center;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .draggable-item:hover .img-wrapper {
+            transform: translate(-50%, -60%) scale(1.1);
+        }
+
+        .draggable-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .draggable-item span.label { 
+            background: rgba(0,0,0,0.7); width: 100%; text-align: center;
+            font-size: 14px; font-weight: 600; color: #fff; 
+            padding: 4px 0; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .dragging {
+            z-index: 1000 !important;
+            transform: scale(1.2) rotate(6deg) !important;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6) !important;
+            border-color: #4ade80 !important;
+            cursor: grabbing;
+            animation: none !important; 
+        }
+
+        /* ENHANCED BINS */
+        #bins-area {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 20px; padding: 20px; background: var(--friv-darker);
+            border-top: 4px solid #4ade80; min-height: 200px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .bin {
+            background: #1e1b4b; border: 4px dashed #6366f1;
+            border-radius: 20px; display: flex; flex-direction: column;
+            align-items: center; padding: 10px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative; box-shadow: inset 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .bin.drag-over {
+            border-color: #34d399; background-color: #064e3b;
+            transform: scale(1.04) translateY(-5px);
+            box-shadow: inset 0 0 40px rgba(52, 211, 153, 0.4), 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .bin.success-flash {
+            animation: successFlash 0.5s ease-out;
+        }
+
+        .bin-title {
+            font-size: 16px; font-weight: 700; color: #fff;
+            margin-bottom: 10px; background: linear-gradient(180deg, #4f46e5, #3730a3);
+            padding: 6px 20px; border-radius: 10px; border: 2px solid #818cf8;
+            box-shadow: 0 4px 0 #312e81; text-align: center;
+            text-transform: uppercase; letter-spacing: 1px; width: 90%;
+        }
+
+        .bin-items-container {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            justify-content: center; width: 100%;
+        }
+
+        .mini-img { 
+            width: 45px; height: 45px; object-fit: contain; 
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px; padding: 4px;
+            animation: tada 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* MODALS & OVERLAYS */
+        .overlay {
+            position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 200; opacity: 1; transition: opacity 0.4s ease; padding: 20px;
+        }
+        .overlay.hidden {
+            opacity: 0; pointer-events: none; display: flex !important; z-index: -1;
+        }
+
+        .modal-card {
+            background: var(--friv-bg); border: 4px solid #fff;
+            border-radius: 24px; padding: 40px 30px;
+            width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 0 60px rgba(168, 85, 247, 0.6), inset 0 0 20px rgba(0,0,0,0.5);
+            transform: scale(1) translateY(0);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .overlay.hidden .modal-card { transform: scale(0.5) translateY(100px); }
+
+        .btn-arcade {
+            background: linear-gradient(180deg, #34d399, #059669);
+            border: 3px solid #fff; color: white; font-size: 24px;
+            padding: 15px 30px; border-radius: 15px;
+            box-shadow: 0 6px 0 #064e3b, 0 15px 20px rgba(0,0,0,0.4);
+            cursor: pointer; transition: all 0.1s;
+            text-transform: uppercase; width: 100%; margin-top: 20px;
+        }
+        .btn-arcade:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #064e3b, 0 5px 10px rgba(0,0,0,0.4);
+        }
+        .btn-arcade:hover { filter: brightness(1.1); }
+
+        .btn-arcade-blue {
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            box-shadow: 0 6px 0 #1e3a8a, 0 15px 20px rgba(0,0,0,0.4);
+        }
+        .btn-arcade-blue:active { box-shadow: 0 0 0 #1e3a8a, 0 5px 10px rgba(0,0,0,0.4); }
+
+        /* KEYFRAMES ANIMASI BARU */
+        @keyframes popInItem { 
+            0% { transform: scale(0.2) translateY(50px) rotate(-15deg); opacity: 0; } 
+            70% { transform: scale(1.1) translateY(-10px) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; } 
+        }
+
+        @keyframes jellyShake { 
+            0%, 100% { transform: translateX(0) scale(1); } 
+            25% { transform: translateX(-15px) scale(1.1) rotate(-8deg); } 
+            50% { transform: translateX(10px) scale(0.9) rotate(5deg); } 
+            75% { transform: translateX(-5px) scale(1.05) rotate(-2deg); } 
+        }
+        .shake { 
+            animation: jellyShake 0.4s ease-in-out; 
+            border-color: #ef4444 !important; 
+            background-color: #fca5a5 !important;
+        }
+
+        @keyframes successFlash {
+            0% { border-color: #34d399; background-color: #10b981; transform: scale(1.05); }
+            50% { border-color: #fff; background-color: #34d399; transform: scale(1.08); box-shadow: 0 0 50px #34d399; }
+            100% { border-color: #6366f1; background-color: #1e1b4b; transform: scale(1); }
+        }
+
+        @keyframes tada {
+            0% { transform: scale(0); }
+            20% { transform: scale(1.2) rotate(-10deg); }
+            40% { transform: scale(1.2) rotate(10deg); }
+            60% { transform: scale(1.2) rotate(-10deg); }
+            80% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        /* 3D CONFETTI */
+        #confetti-container { position: absolute; inset: 0; pointer-events: none; z-index: 150; overflow: hidden; }
+        .confetti-piece { position: absolute; border-radius: 2px; }
+
+        /* TUTORIAL HAND */
+        #tutorial-hand {
+            position: absolute;
+            font-size: 65px;
+            z-index: 2000;
+            pointer-events: none;
+            filter: drop-shadow(0 8px 8px rgba(0,0,0,0.5));
+            display: none;
+            transform-origin: top left;
+        }
+
+        @keyframes tutorialDrag {
+            0% { transform: scale(1) translate(0, 0); opacity: 0; }
+            15% { transform: scale(0.85) translate(0, 0); opacity: 1; } 
+            60% { transform: scale(0.85) translate(var(--tx), var(--ty)); opacity: 1; } 
+            75% { transform: scale(1) translate(var(--tx), var(--ty)); opacity: 0; } 
+            100% { transform: scale(1) translate(0, 0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <header>
+            <div class="friv-logo" onclick="location.reload()" style="font-size: 28px; flex-wrap: wrap; column-gap: 12px; row-gap: 2px;">
+                <div style="display: flex; gap: 2px;">
+                    <span class="f-1">A</span><span class="f-2">Y</span><span class="f-3">O</span>
+                </div>
+                <div style="display: flex; gap: 2px;">
+                    <span class="f-4">K</span><span class="f-5">E</span><span class="f-6">L</span><span class="f-1">O</span><span class="f-2">M</span><span class="f-3">P</span><span class="f-4">O</span><span class="f-5">K</span><span class="f-6">A</span><span class="f-1">N</span>
+                </div>
+                <div style="display: flex; gap: 2px;">
+                    <span class="f-2">D</span><span class="f-3">A</span><span class="f-4">T</span><span class="f-5">A</span>
+                </div>
+                <div style="display: flex; gap: 2px;">
+                    <span class="f-6">!</span><span class="f-1">!</span><span class="f-2">!</span>
+                </div>
+            </div>
+            <div class="level-info" style="margin-top: 8px;">
+                <span>LVL: <span id="lvl-num" class="text-white">1</span>/50</span>
+                <span>MISI: <span id="items-count-display" class="text-white">0/0</span></span>
+            </div>
+        </header>
+
+        <div id="confetti-container"></div>
+
+        <div id="tutorial-hand">👆</div>
+
+        <div id="items-area"></div>
+
+        <div id="bins-area">
+            <div id="bin-1" class="bin">
+                <div id="bin-1-title" class="bin-title">...</div>
+                <div id="bin-1-items" class="bin-items-container"></div>
+            </div>
+            <div id="bin-2" class="bin">
+                <div id="bin-2-title" class="bin-title">...</div>
+                <div id="bin-2-items" class="bin-items-container"></div>
+            </div>
+        </div>
+
+        <div id="start-overlay" class="overlay">
+            <div class="modal-card">
+                <div class="friv-logo text-5xl mb-6 justify-center" style="animation: tada 2s infinite;">
+                    <span class="f-1">M</span><span class="f-2">A</span><span class="f-3">I</span><span class="f-4">N</span><span class="f-5">?</span>
+                </div>
+                <p class="text-lg text-blue-200 mb-6 font-bold">Tarik kotak gambar ke kelompok yang benar!</p>
+                <button onclick="startGame()" class="btn-arcade font-title">PLAY NOW</button>
+            </div>
+        </div>
+
+        <div id="success-overlay" class="overlay hidden">
+            <div class="modal-card">
+                <div class="text-8xl mb-4" style="animation: bounce 2s infinite; display: inline-block;">🏆</div>
+                <h2 class="text-4xl text-yellow-400 mb-2 font-title" style="text-shadow: 2px 2px 0 #000;">LUAR BIASA!</h2>
+                <p class="text-lg text-blue-200 mb-6 font-bold">Data berhasil dikelompokkan.</p>
+                <button onclick="nextLevel()" class="btn-arcade btn-arcade-blue font-title">NEXT LEVEL</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const dataMaster = {
+            "Lab Komputer": [
+                {src:"https://api.iconify.design/fluent-emoji-flat:laptop.svg", n:"Laptop", e:"💻"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:desktop-computer.svg", n:"Monitor", e:"🖥️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:keyboard.svg", n:"Keyboard", e:"⌨️"}, 
+                {src:"https://api.iconify.design/fluent-emoji-flat:computer-mouse.svg", n:"Mouse", e:"🖱️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:printer.svg", n:"Printer", e:"🖨️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:headphone.svg", n:"Headset", e:"🎧"}
+            ],
+            "Alat Kelas": [
+                {src:"https://api.iconify.design/fluent-emoji-flat:pencil.svg", n:"Pensil", e:"✏️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:closed-book.svg", n:"Buku", e:"📚"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:straight-ruler.svg", n:"Penggaris", e:"📏"}, 
+                {src:"https://api.iconify.design/fluent-emoji-flat:backpack.svg", n:"Tas", e:"🎒"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:chair.svg", n:"Kursi", e:"🪑"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:scissors.svg", n:"Gunting", e:"✂️"}
+            ],
+            "Di Rumah": [
+                {src:"https://api.iconify.design/fluent-emoji-flat:bed.svg", n:"Kasur", e:"🛏️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:television.svg", n:"TV", e:"📺"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:plate-with-cutlery.svg", n:"Piring", e:"🍽️"}, 
+                {src:"https://api.iconify.design/fluent-emoji-flat:spoon.svg", n:"Sendok", e:"🥄"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:couch-and-lamp.svg", n:"Sofa", e:"🛋️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:t-shirt.svg", n:"Baju", e:"👕"}
+            ],
+            "Alam Bebas": [
+                {src:"https://api.iconify.design/fluent-emoji-flat:deciduous-tree.svg", n:"Pohon", e:"🌳"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:hibiscus.svg", n:"Bunga", e:"🌺"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:butterfly.svg", n:"Kupu-kupu", e:"🦋"}, 
+                {src:"https://api.iconify.design/fluent-emoji-flat:fallen-leaf.svg", n:"Daun", e:"🍂"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:sun.svg", n:"Matahari", e:"☀️"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:cloud.svg", n:"Awan", e:"☁️"}
+            ],
+            "Di Masjid": [
+                {src:"https://api.iconify.design/fluent-emoji-flat:mosque.svg", n:"Masjid", e:"🕌"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:prayer-beads.svg", n:"Tasbih", e:"📿"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:open-book.svg", n:"Al-Quran", e:"📖"}, 
+                {src:"https://api.iconify.design/fluent-emoji-flat:kaaba.svg", n:"Ka'bah", e:"🕋"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:crescent-moon.svg", n:"Bulan", e:"🌙"},
+                {src:"https://api.iconify.design/fluent-emoji-flat:palms-up-together.svg", n:"Doa", e:"🤲"}
+            ]
+        };
+
+        const frivColors = ['#f43f5e', '#ec4899', '#d946ef', '#8b5cf6', '#3b82f6', '#0ea5e9', '#10b981', '#84cc16', '#eab308', '#f97316'];
+
+        let currentLevel = 0;
+        let levels = [];
+        let totalItemsInLevel = 0;
+        let itemsCorrect = 0;
+        let tutorialActive = true;
+
+        // Fungsi untuk menyimpan progres ke LocalStorage
+        function saveGame() {
+            const saveData = {
+                currentLevel: currentLevel,
+                levels: levels,
+                tutorialActive: tutorialActive
+            };
+            localStorage.setItem('friday_game_save', JSON.stringify(saveData));
+        }
+
+        function generateLevels() {
+            const cats = Object.keys(dataMaster);
+            levels = [];
+            for(let i=0; i<50; i++) {
+                let c1 = cats[Math.floor(Math.random()*cats.length)];
+                let c2 = cats.filter(c => c !== c1)[Math.floor(Math.random()*(cats.length-1))];
+                let count = i < 10 ? 2 : (i < 30 ? 3 : 4);
+                let items1 = [...dataMaster[c1]].sort(() => 0.5-Math.random()).slice(0, count);
+                let items2 = [...dataMaster[c2]].sort(() => 0.5-Math.random()).slice(0, count);
+                levels.push({
+                    cats: [c1, c2],
+                    items: [...items1.map(it=>({...it, cat:c1})), ...items2.map(it=>({...it, cat:c2}))].sort(() => 0.5-Math.random())
+                });
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-overlay').classList.add('hidden');
+            
+            // Cek apakah ada progres yang tersimpan sebelumnya
+            const savedData = localStorage.getItem('friday_game_save');
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    levels = parsed.levels;
+                    currentLevel = parsed.currentLevel;
+                    if (parsed.tutorialActive !== undefined) {
+                        tutorialActive = parsed.tutorialActive;
+                    }
+                    
+                    // Jika sebelumnya sudah tamat (level 50), ulang dari awal
+                    if (currentLevel >= 50) {
+                        currentLevel = 0;
+                        tutorialActive = true;
+                        generateLevels();
+                    }
+                } catch (e) {
+                    generateLevels();
+                    currentLevel = 0;
+                }
+            } else {
+                generateLevels();
+                currentLevel = 0;
+            }
+            
+            loadLevel(currentLevel);
+        }
+
+        function loadLevel(idx) {
+            if (idx >= 50) {
+                localStorage.removeItem('friday_game_save');
+                location.reload();
+                return;
+            }
+
+            currentLevel = idx;
+            saveGame(); 
+
+            const data = levels[idx];
+            if(!data) return;
+
+            itemsCorrect = 0;
+            totalItemsInLevel = data.items.length;
+            updateProgress();
+
+            document.getElementById('lvl-num').innerText = idx + 1;
+            document.getElementById('bin-1-title').innerText = data.cats[0];
+            document.getElementById('bin-2-title').innerText = data.cats[1];
+            
+            const bin1 = document.getElementById('bin-1');
+            const bin2 = document.getElementById('bin-2');
+            bin1.dataset.cat = data.cats[0];
+            bin2.dataset.cat = data.cats[1];
+            
+            document.getElementById('bin-1-items').innerHTML = '';
+            document.getElementById('bin-2-items').innerHTML = '';
+
+            const area = document.getElementById('items-area');
+            area.innerHTML = '';
+            data.items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'draggable-item';
+                div.dataset.cat = item.cat;
+                div.dataset.src = item.src;
+                div.dataset.emoji = item.e;
+                div.style.backgroundColor = frivColors[Math.floor(Math.random() * frivColors.length)];
+                
+                div.style.animationDelay = `${index * 0.08}s`;
+                
+                div.innerHTML = `
+                    <div class="img-wrapper">
+                        <img src="${item.src}" alt="${item.n}" draggable="false" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="emoji-fallback text-7xl" style="display:none;">${item.e}</span>
+                    </div>
+                    <span class="label">${item.n}</span>
+                `;
+                
+                div.addEventListener('pointerdown', startDrag);
+                area.appendChild(div);
+            });
+
+            if (idx === 0 && tutorialActive) {
+                setTimeout(startVisualTutorial, 800);
+            }
+        }
+
+        let activeEl = null;
+        let startX, startY;
+
+        function startDrag(e) {
+            e.preventDefault();
+            activeEl = this;
+            startX = e.clientX;
+            startY = e.clientY;
+            activeEl.classList.add('dragging');
+
+            if (tutorialActive) {
+                tutorialActive = false;
+                saveGame();
+                const hand = document.getElementById('tutorial-hand');
+                if (hand) {
+                    hand.style.display = 'none';
+                    hand.style.animation = 'none';
+                }
+            }
+            
+            window.addEventListener('pointermove', moveDrag, {passive: false});
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+        }
+
+        function moveDrag(e) {
+            if(!activeEl) return;
+            e.preventDefault();
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            activeEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.2) rotate(5deg)`;
+            
+            document.querySelectorAll('.bin').forEach(bin => {
+                const r = bin.getBoundingClientRect();
+                if(e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) {
+                    bin.classList.add('drag-over');
+                } else {
+                    bin.classList.remove('drag-over');
+                }
+            });
+        }
+
+        function endDrag(e) {
+            if(!activeEl) return;
+            const currentActive = activeEl;
+            activeEl = null;
+            
+            window.removeEventListener('pointermove', moveDrag);
+            window.removeEventListener('pointerup', endDrag);
+            window.removeEventListener('pointercancel', endDrag);
+            
+            const cat = currentActive.dataset.cat;
+            const imgSrc = currentActive.dataset.src;
+            const emoji = currentActive.dataset.emoji;
+            const bgColor = currentActive.style.backgroundColor;
+            let success = false;
+
+            document.querySelectorAll('.bin').forEach(bin => {
+                bin.classList.remove('drag-over');
+                const r = bin.getBoundingClientRect();
+                
+                if(e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) {
+                    if(bin.dataset.cat === cat) {
+                        const binItems = bin.querySelector('.bin-items-container');
+                        const imgEl = currentActive.querySelector('img');
+                        
+                        let miniContent = (imgEl && imgEl.style.display !== 'none') 
+                            ? `<img src="${imgSrc}" style="width:100%; height:100%; object-fit:contain;">` 
+                            : `<span style="font-size: 20px;">${emoji}</span>`;
+                            
+                        binItems.innerHTML += `<div class="mini-img" style="background-color:${bgColor}">${miniContent}</div>`;
+                        
+                        bin.classList.add('success-flash');
+                        setTimeout(() => bin.classList.remove('success-flash'), 500);
+
+                        currentActive.remove();
+                        itemsCorrect++;
+                        updateProgress();
+                        
+                        fireConfettiBurst(e.clientX, e.clientY);
+                        success = true;
+                    } else {
+                        currentActive.classList.add('shake');
+                        setTimeout(() => {
+                            if(currentActive && currentActive.parentNode) currentActive.classList.remove('shake');
+                        }, 400);
+                    }
+                }
+            });
+
+            if(!success && currentActive && currentActive.parentNode) {
+                currentActive.style.transform = '';
+                currentActive.classList.remove('dragging');
+            }
+
+            if(itemsCorrect === totalItemsInLevel) {
+                setTimeout(() => {
+                    document.getElementById('success-overlay').classList.remove('hidden');
+                    fireBigConfettiShower();
+                }, 600);
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('items-count-display').innerText = `${itemsCorrect}/${totalItemsInLevel}`;
+        }
+
+        function nextLevel() {
+            document.getElementById('success-overlay').classList.add('hidden');
+            setTimeout(() => {
+                loadLevel(currentLevel + 1);
+            }, 300);
+        }
+
+        function fireConfettiBurst(x, y) {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#f43f5e', '#3b82f6', '#eab308', '#10b981', '#a855f7', '#ffffff'];
+            
+            for(let i=0; i<15; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                const size = Math.random() * 8 + 4;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 40 + Math.random() * 60;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 20;
+                const rotation = Math.random() * 360;
+                const spin = Math.random() * 720 - 360;
+                
+                container.appendChild(confetti);
+                
+                confetti.animate([
+                    { transform: `translate(0, 0) scale(1) rotate(${rotation}deg)`, opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty + 80}px) scale(0.5) rotate(${rotation + spin}deg)`, opacity: 0 }
+                ], { duration: 600 + Math.random() * 300, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }).onfinish = () => confetti.remove();
+            }
+        }
+
+        function fireBigConfettiShower() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#f43f5e', '#3b82f6', '#eab308', '#10b981', '#a855f7', '#ffffff'];
+            const screenWidth = window.innerWidth;
+            
+            for(let i=0; i<80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    confetti.style.left = (Math.random() * screenWidth) + 'px';
+                    confetti.style.top = '-20px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    const size = Math.random() * 12 + 6;
+                    confetti.style.width = size + 'px';
+                    confetti.style.height = size + 'px';
+                    
+                    const tx = (Math.random() - 0.5) * 200;
+                    const ty = window.innerHeight + 50;
+                    const rotation = Math.random() * 360;
+                    const spinX = Math.random() * 720;
+                    const spinY = Math.random() * 720;
+                    
+                    container.appendChild(confetti);
+                    
+                    confetti.animate([
+                        { transform: `translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(${rotation}deg)`, opacity: 1 },
+                        { transform: `translate3d(${tx}px, ${ty}px, 0) rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(${rotation}deg)`, opacity: 0.8 }
+                    ], { duration: 2000 + Math.random() * 1500, easing: 'linear' }).onfinish = () => confetti.remove();
+                }, i * 20);
+            }
+        }
+
+        function startVisualTutorial() {
+            if (!tutorialActive || currentLevel !== 0) return;
+            const firstItem = document.querySelector('.draggable-item');
+            if (!firstItem) return;
+
+            const cat = firstItem.dataset.cat;
+            let targetBin = null;
+            document.querySelectorAll('.bin').forEach(bin => {
+                if (bin.dataset.cat === cat) targetBin = bin;
+            });
+
+            if (!targetBin) return;
+
+            const hand = document.getElementById('tutorial-hand');
+            const appContainer = document.getElementById('app-container');
+            
+            const itemRect = firstItem.getBoundingClientRect();
+            const binRect = targetBin.getBoundingClientRect();
+            const containerRect = appContainer.getBoundingClientRect();
+
+            const startX = itemRect.left + (itemRect.width / 2) - containerRect.left;
+            const startY = itemRect.top + (itemRect.height / 2) - containerRect.top;
+            
+            const endX = binRect.left + (binRect.width / 2) - containerRect.left;
+            const endY = binRect.top + (binRect.height / 2) - containerRect.top;
+
+            const tx = endX - startX;
+            const ty = endY - startY;
+
+            hand.style.left = startX + 'px';
+            hand.style.top = startY + 'px';
+            hand.style.setProperty('--tx', `${tx}px`);
+            hand.style.setProperty('--ty', `${ty}px`);
+            
+            hand.style.display = 'block';
+            hand.style.animation = 'tutorialDrag 2.5s infinite ease-in-out';
+        }
+    </script>
+</body>
+</html>
